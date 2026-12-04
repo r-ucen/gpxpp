@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <ranges>
 #include <concepts>
+#include <functional>
 
 #include "gpxpp/types/track_point.h"
 #include "gpxpp/types/track_segment.h"
@@ -31,6 +32,23 @@ namespace gpxpp {
     };
 
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
+
+    /**
+     *
+     * @param t1 The first timepoint
+     * @param t2 The second timepoint
+     * @return The elapsed time between the two given timepoints
+     */
+    std::chrono::seconds elapsedTime(std::chrono::sys_seconds t1, std::chrono::sys_seconds t2);
+
+    /**
+     * Calculates the distance in kilometers between two points using the haversine formula
+     *
+     * @param p1 The first point
+     * @param p2 The second point
+     * @return The distance between the given points in kilometers
+     */
+    double haversineDistance(const TrackPoint& p1, const TrackPoint& p2);
 
     /**
      * Calculates the distance in kilometers between two points using the haversine formula
@@ -181,8 +199,25 @@ namespace gpxpp {
     concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
     && ElevationLossCalculableElementOfRange<T>;
 
+    /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
+    template <typename T>
+    concept DoubleFromTrackPointPairCallable = requires
+    (T& f, const TrackPoint& p1, const TrackPoint& p2) {
+        { std::invoke(f, p1, p2) } -> std::convertible_to<double>;
+    };
     // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
 
+    /**
+     *  Applies a callable to every pair of adjacent points and sums the results
+     *
+     * @tparam T A range of TrackPoints
+     * @tparam U A callable which takes two TrackPoints as parameters and returns a value convertible to double
+     * @param points The range of points to iterate over
+     * @param fn The callable invoked with each pair of adjacent points
+     * @return The sum of fn over all adjacent pairs of points
+     */
+    template <typename T, typename U> requires TrackPointRange<T> && DoubleFromTrackPointPairCallable<U>
+    double sumAdjacent(T&& points, U&& fn);
     /**
      * Calculates the total distance of all given points
      *
@@ -277,8 +312,8 @@ namespace gpxpp {
 
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
 
-    template <typename T> requires TrackPointRange<T>
-    double totalDistance(T&& points) {
+    template <typename T, typename U> requires TrackPointRange<T> && DoubleFromTrackPointPairCallable<U>
+    double sumAdjacent(T&& points, U&& fn) {
         double result { 0.0 };
 
         auto it { std::ranges::begin(points) };
@@ -290,11 +325,19 @@ namespace gpxpp {
         ++it;
         for (; it != end; ++it) {
             const TrackPoint& current = *it;
-            result += haversineDistance(previous.lat, previous.lon, current.lat, current.lon);
+            result += std::invoke(fn, previous, current);
             previous = current;
         }
 
         return result;
+    }
+
+    template <typename T> requires TrackPointRange<T>
+    double totalDistance(T&& points) {
+        // haversineDistance is overloaded so using a lambda to resolve correct call
+        return sumAdjacent(points, [](const TrackPoint& p1, const TrackPoint& p2) {
+            return haversineDistance(p1, p2);
+        });
     }
 
     inline double totalDistance(const Document& document) { return totalDistance(document.tracks); }

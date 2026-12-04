@@ -3,6 +3,10 @@
 #include <numbers>
 
 namespace gpxpp {
+    double haversineDistance(const TrackPoint &p1, const TrackPoint &p2) {
+        return haversineDistance(p1.lat, p1.lon, p2.lat, p2.lon);
+    }
+
     double haversineDistance(Latitude lat1, Longitude lon1, Latitude lat2, Longitude lon2) {
         constexpr double r { 6'371 }; // Average radius of the Earth in kilometers
 
