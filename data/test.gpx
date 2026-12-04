@@ -26,6 +26,54 @@
 <trk>
   <name>Route des Romains 18 - 28 Rue de Lorraine</name>
   <desc>81.0 km, 5:50</desc>
+
+  <trkseg>
+     <trkpt lat="49.0277870" lon="17.6547690">
+      <ele>244.9</ele>
+      <time>2026-11-22T10:27:33Z</time>
+     </trkpt>
+     <trkpt lat="49.0278090" lon="17.6547670">
+      <ele>245.0</ele>
+      <time>2026-11-22T10:27:34Z</time>
+     </trkpt>
+     <trkpt lat="49.0278160" lon="17.6547750">
+      <ele>245.1</ele>
+      <time>2026-11-22T10:27:35Z</time>
+     </trkpt>
+     <trkpt lat="49.0278150" lon="17.6547770">
+      <ele>245.1</ele>
+      <time>2026-11-22T10:27:36Z</time>
+     </trkpt>
+     <trkpt lat="49.0278130" lon="17.6547780">
+      <ele>245.2</ele>
+      <time>2026-11-22T10:27:37Z</time>
+     </trkpt>
+     <trkpt lat="49.0278300" lon="17.6547810">
+      <ele>245.4</ele>
+      <time>2026-11-22T10:27:39Z</time>
+     </trkpt>
+     <trkpt lat="49.0278450" lon="17.6547800">
+      <ele>245.5</ele>
+      <time>2026-11-22T10:27:40Z</time>
+     </trkpt>
+     <trkpt lat="49.0278820" lon="17.6547640">
+      <ele>246.0</ele>
+      <time>2026-11-22T10:27:42Z</time>
+     </trkpt>
+     <trkpt lat="49.0279150" lon="17.6547460">
+      <ele>246.4</ele>
+      <time>2026-11-22T10:27:43Z</time>
+     </trkpt>
+     <trkpt lat="49.0279360" lon="17.6547360">
+      <ele>246.6</ele>
+      <time>2026-11-22T10:27:44Z</time>
+     </trkpt>
+     <trkpt lat="49.0279570" lon="17.6547280">
+      <ele>246.9</ele>
+      <time>2026-11-22T10:27:45Z</time>
+     </trkpt>
+    </trkseg>
+
   <trkseg>
     <trkpt lat="47.39551" lon="7.13873">
       <ele>542.02</ele>
