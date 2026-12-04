@@ -226,7 +226,7 @@ namespace gpxpp {
      * @return The total elapsed time in seconds from the first point with valid timestamp to the last point with valid timestamp
      */
     template <typename T> requires TrackPointRange<T>
-    double totalElapsedTime(T&& points);
+    std::chrono::seconds totalElapsedTime(T&& points);
 
     /**
      * Calculates the total distance of all given points
@@ -343,7 +343,7 @@ namespace gpxpp {
     }
 
     template <typename T> requires TrackPointRange<T>
-    double totalElapsedTime(T&& points) {
+    std::chrono::seconds totalElapsedTime(T&& points) {
         auto validPoints { points | std::views::filter([](const TrackPoint& p){ return p.time.has_value(); }) };
 
         auto it { std::ranges::begin(validPoints) };
