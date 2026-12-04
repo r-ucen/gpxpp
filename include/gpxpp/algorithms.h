@@ -356,7 +356,7 @@ namespace gpxpp {
 
         for (; it != end; ++it) {
             lastTime = it->time.value();
-        };
+        }
 
         return elapsedTime(firstTime, lastTime);
     }
