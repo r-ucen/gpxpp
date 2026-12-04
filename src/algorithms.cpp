@@ -3,6 +3,10 @@
 #include <numbers>
 
 namespace gpxpp {
+    std::chrono::seconds elapsedTime(const std::chrono::sys_seconds t1, const std::chrono::sys_seconds t2) {
+        return t2 - t1;
+    }
+
     double haversineDistance(const TrackPoint &p1, const TrackPoint &p2) {
         return haversineDistance(p1.lat, p1.lon, p2.lat, p2.lon);
     }

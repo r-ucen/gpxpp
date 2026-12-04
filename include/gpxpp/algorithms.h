@@ -218,6 +218,16 @@ namespace gpxpp {
      */
     template <typename T, typename U> requires TrackPointRange<T> && DoubleFromTrackPointPairCallable<U>
     double sumAdjacent(T&& points, U&& fn);
+
+    /**
+     *
+     * @tparam T A range of TrackPoints
+     * @param points The points for which to get the total elapsed time
+     * @return The total elapsed time in seconds from the first point with valid timestamp to the last point with valid timestamp
+     */
+    template <typename T> requires TrackPointRange<T>
+    double totalElapsedTime(T&& points);
+
     /**
      * Calculates the total distance of all given points
      *
@@ -330,6 +340,25 @@ namespace gpxpp {
         }
 
         return result;
+    }
+
+    template <typename T> requires TrackPointRange<T>
+    double totalElapsedTime(T&& points) {
+        auto validPoints { points | std::views::filter([](const TrackPoint& p){ return p.time.has_value(); }) };
+
+        auto it { std::ranges::begin(validPoints) };
+        auto end { std::ranges::end(validPoints) };
+
+        if (it == end) { return 0; }
+
+        const auto firstTime { it->time.value() };
+        auto lastTime { firstTime };
+
+        for (; it != end; ++it) {
+            lastTime = it->time.value();
+        };
+
+        return elapsedTime(firstTime, lastTime);
     }
 
     template <typename T> requires TrackPointRange<T>
