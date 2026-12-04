@@ -202,8 +202,8 @@ namespace gpxpp {
     /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
     template <typename T>
     concept DoubleFromTrackPointPairCallable = requires
-    (T& f, const TrackPoint& p1, const TrackPoint& p2) {
-        { std::invoke(f, p1, p2) } -> std::convertible_to<double>;
+    (T& fn, const TrackPoint& p1, const TrackPoint& p2) {
+        { std::invoke(fn, p1, p2) } -> std::convertible_to<double>;
     };
     // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
 
