@@ -445,7 +445,7 @@ namespace gpxpp {
         auto validPoints = std::forward<T>(points)
             | std::views::filter([](const TrackPoint& point) { return point.elevation.has_value(); });
 
-        auto calculateElevationGain = [threshold = options.threshold](auto&& range) -> Elevation {
+        auto calculateElevation = [threshold = options.threshold](auto&& range) -> Elevation {
             auto it { std::ranges::begin(range) };
             auto end { std::ranges::end(range) };
 
@@ -471,7 +471,7 @@ namespace gpxpp {
             return totalElevation;
         };
 
-        if (options.movingAverageWindowSize <= 1) { return calculateElevationGain(validPoints); }
+        if (options.movingAverageWindowSize <= 1) { return calculateElevation(validPoints); }
 
         auto it { std::ranges::begin(validPoints) };
         const auto end { std::ranges::end(validPoints) };
@@ -480,9 +480,9 @@ namespace gpxpp {
             ++count;
             ++it;
         }
-        if (count < options.movingAverageWindowSize) { return calculateElevationGain(validPoints); }
+        if (count < options.movingAverageWindowSize) { return calculateElevation(validPoints); }
 
-        return calculateElevationGain(movingAverageElevation(validPoints, options.movingAverageWindowSize));
+        return calculateElevation(movingAverageElevation(validPoints, options.movingAverageWindowSize));
     }
 
     template<typename T> requires TrackPointRange<T>
