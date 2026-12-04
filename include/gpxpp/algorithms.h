@@ -128,12 +128,12 @@ namespace gpxpp {
 
     /// Requires T to be an input range and the values in that range to be of type TrackPoint
     template <typename T>
-    concept TrackPointRange = std::ranges::input_range<T> && std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
+    concept TrackPointRange = std::ranges::forward_range<T> && std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
     /// Requires T to be an input range of any values other than TrackPoint
     template <typename T>
     concept OtherThanTrackPointRange =
-        std::ranges::input_range<T>
+        std::ranges::forward_range<T>
     && !std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
     /// Requires an element of a range to be so when passed into the totalDistance function,
