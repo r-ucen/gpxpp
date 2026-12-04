@@ -312,7 +312,7 @@ namespace gpxpp {
     /**
      * Calculates the total elevation loss of the given elements
      *
-     * @tparam T A range of elements that have an elevationLoss() of their own such as TrackSegment, Track; the elements must satisfy the ElevationGainCalculableRange concept
+     * @tparam T A range of elements that have an elevationLoss() of their own such as TrackSegment, Track; the elements must satisfy the ElevationLossCalculableRange concept
      * @param elements The elements to sum up their elevation loss
      * @param options Configuration parameters controlling smoothing and elevation threshold
      * @return The total elevation loss of the given elements in meters
