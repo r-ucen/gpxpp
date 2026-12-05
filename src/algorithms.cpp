@@ -31,4 +31,11 @@ namespace gpxpp {
     double toRadians(const double value) {
         return value * (std::numbers::pi / 180);
     }
+
+    double toSpeed(const std::pair<double, std::chrono::seconds>& distanceTime) {
+        if (distanceTime.second.count() > 0) {
+            return distanceTime.first * 1000 / static_cast<double>(distanceTime.second.count());
+        }
+        return 0;
+    }
 }

@@ -168,6 +168,16 @@ namespace gpxpp {
      */
     inline double elevationLoss(const TrackSegment& segment, ElevationOptions options = {});
 
+    inline double averageSpeed(const Document& document);
+    inline double averageSpeed(const Track& track);
+    inline double averageSpeed(const TrackSegment& segment);
+
+    inline std::pair<double, std::chrono::seconds> timedDistance(const Document& document);
+    inline std::pair<double, std::chrono::seconds> timedDistance(const Track& track);
+    inline std::pair<double, std::chrono::seconds> timedDistance(const TrackSegment& segment);
+
+    double toSpeed(const std::pair<double, std::chrono::seconds>& distanceTime);
+
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
     /// Requires T to be an input range and the values in that range to be of type TrackPoint
@@ -375,6 +385,12 @@ namespace gpxpp {
      */
     template <typename T> requires ElevationLossCalculableRange<T>
     double elevationLoss(T&& elements, ElevationOptions options = {});
+
+    template <typename T> requires TrackPointRange<T>
+    double averageSpeed(T&& points);
+
+    template <typename T> requires TrackPointRange<T>
+    std::pair<double, std::chrono::seconds> timedDistance(T&& points);
 
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
 
@@ -603,5 +619,51 @@ namespace gpxpp {
         }
 
         return result;
+    }
+
+    template<typename T> requires TrackPointRange<T>
+    double averageSpeed(T &&points) {
+        return toSpeed(timedDistance(std::forward<T>(points)));
+    }
+
+    inline double averageSpeed(const Document& document) {
+        return toSpeed(timedDistance(document));
+    }
+    inline double averageSpeed(const Track& track) {
+        return toSpeed(timedDistance(track));
+    }
+    inline double averageSpeed(const TrackSegment& segment) {
+        return toSpeed(timedDistance(segment));
+    }
+
+    template<typename T> requires TrackPointRange<T>
+    std::pair<double, std::chrono::seconds> timedDistance(T &&points) {
+        auto valid { std::forward<T>(points) | std::views::filter([](const TrackPoint& point) {
+            return point.time.has_value();
+        }) };
+
+        return std::make_pair(totalDistance(valid), totalElapsedTime(valid));
+    }
+
+    inline std::pair<double, std::chrono::seconds> timedDistance(const Document& document) {
+        std::pair<double, std::chrono::seconds> result {};
+        for (const auto& track : document.tracks) {
+            const auto [fst, snd] { timedDistance(track) };
+            result.first += fst;
+            result.second += snd;
+        }
+        return result;
+    }
+    inline std::pair<double, std::chrono::seconds> timedDistance(const Track& track) {
+        std::pair<double, std::chrono::seconds> result {};
+        for (const auto& segment : track.segments) {
+            const auto [fst, snd] { timedDistance(segment) };
+            result.first += fst;
+            result.second += snd;
+        }
+        return result;
+    }
+    inline std::pair<double, std::chrono::seconds> timedDistance(const TrackSegment& segment) {
+        return timedDistance(segment.points);
     }
 }
