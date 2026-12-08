@@ -33,6 +33,14 @@ namespace gpxpp {
         double loss { 0.0 };
     };
 
+    /**
+     * A struct holding time and distance data
+     */
+    struct TimeDistance {
+        std::chrono::seconds time {};
+        double distance {};
+    };
+
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
 
     /**
@@ -172,11 +180,11 @@ namespace gpxpp {
     inline double averageSpeed(const Track& track);
     inline double averageSpeed(const TrackSegment& segment);
 
-    inline std::pair<double, std::chrono::seconds> timedDistance(const Document& document);
-    inline std::pair<double, std::chrono::seconds> timedDistance(const Track& track);
-    inline std::pair<double, std::chrono::seconds> timedDistance(const TrackSegment& segment);
+    inline TimeDistance timedDistance(const Document& document);
+    inline TimeDistance timedDistance(const Track& track);
+    inline TimeDistance timedDistance(const TrackSegment& segment);
 
-    double toSpeed(const std::pair<double, std::chrono::seconds>& distanceTime);
+    double toSpeed(const TimeDistance& distanceTime);
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
@@ -390,7 +398,7 @@ namespace gpxpp {
     double averageSpeed(T&& points);
 
     template <typename T> requires TrackPointRange<T>
-    std::pair<double, std::chrono::seconds> timedDistance(T&& points);
+    TimeDistance timedDistance(T&& points);
 
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
 
@@ -637,33 +645,33 @@ namespace gpxpp {
     }
 
     template<typename T> requires TrackPointRange<T>
-    std::pair<double, std::chrono::seconds> timedDistance(T &&points) {
+    TimeDistance timedDistance(T &&points) {
         auto valid { std::forward<T>(points) | std::views::filter([](const TrackPoint& point) {
             return point.time.has_value();
         }) };
 
-        return std::make_pair(totalDistance(valid), totalElapsedTime(valid));
+        return { .time = totalElapsedTime(valid), .distance = totalDistance(valid) };
     }
 
-    inline std::pair<double, std::chrono::seconds> timedDistance(const Document& document) {
-        std::pair<double, std::chrono::seconds> result {};
+    inline TimeDistance timedDistance(const Document& document) {
+        TimeDistance result {};
         for (const auto& track : document.tracks) {
-            const auto [fst, snd] { timedDistance(track) };
-            result.first += fst;
-            result.second += snd;
+            const auto [time, distance] { timedDistance(track) };
+            result.time += time;
+            result.distance += distance;
         }
         return result;
     }
-    inline std::pair<double, std::chrono::seconds> timedDistance(const Track& track) {
-        std::pair<double, std::chrono::seconds> result {};
+    inline TimeDistance timedDistance(const Track& track) {
+        TimeDistance result {};
         for (const auto& segment : track.segments) {
-            const auto [fst, snd] { timedDistance(segment) };
-            result.first += fst;
-            result.second += snd;
+            const auto [time, distance] { timedDistance(segment) };
+            result.time += time;
+            result.distance += distance;
         }
         return result;
     }
-    inline std::pair<double, std::chrono::seconds> timedDistance(const TrackSegment& segment) {
+    inline TimeDistance timedDistance(const TrackSegment& segment) {
         return timedDistance(segment.points);
     }
 }

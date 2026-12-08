@@ -32,9 +32,9 @@ namespace gpxpp {
         return value * (std::numbers::pi / 180);
     }
 
-    double toSpeed(const std::pair<double, std::chrono::seconds>& distanceTime) {
-        if (distanceTime.second.count() > 0) {
-            return distanceTime.first * 1000 / static_cast<double>(distanceTime.second.count());
+    double toSpeed(const TimeDistance& distanceTime) {
+        if (distanceTime.time.count() > 0) {
+            return distanceTime.distance * 1000 / static_cast<double>(distanceTime.time.count());
         }
         return 0;
     }
