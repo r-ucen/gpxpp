@@ -176,14 +176,56 @@ namespace gpxpp {
      */
     inline double elevationLoss(const TrackSegment& segment, ElevationOptions options = {});
 
+    /**
+     * Calculates the average speed of all tracks/segments in the document
+     *
+     * @param document The given document to calculate speed on
+     * @return Speed in m/s
+     */
     inline double averageSpeed(const Document& document);
+    /**
+     * Calculates the average speed of all segments in the track
+     *
+     * @param track The given track to calculate speed on
+     * @return Speed in m/s
+     */
     inline double averageSpeed(const Track& track);
+    /**
+     * Calculates the average speed of all points with valid time in the segment
+     *
+     * @param segment The given segment to calculate speed on
+     * @return Speed in m/s
+     */
     inline double averageSpeed(const TrackSegment& segment);
 
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param document The given document to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
     inline TimeDistance timedDistance(const Document& document);
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param track The given track to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
     inline TimeDistance timedDistance(const Track& track);
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param segment The given segment to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
     inline TimeDistance timedDistance(const TrackSegment& segment);
 
+    /**
+     * Calculates the speed from the given distance & time
+     *
+     * @param distanceTime An object holding a distance in kilometers and time in seconds
+     * @return Speed in m/s
+     */
     double toSpeed(const TimeDistance& distanceTime);
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
@@ -394,9 +436,23 @@ namespace gpxpp {
     template <typename T> requires ElevationLossCalculableRange<T>
     double elevationLoss(T&& elements, ElevationOptions options = {});
 
+    /**
+     * Calculates the average speed of all points having a valid time
+     *
+     * @tparam T A range of points that satisfies the TrackPointRange concept
+     * @param points The points to calculate the speed on
+     * @return Speed in m/s
+     */
     template <typename T> requires TrackPointRange<T>
     double averageSpeed(T&& points);
 
+    /**
+     * Calculates elapsed times and distances
+     *
+     * @tparam T A range of points that satisfies the TrackPointRange concept
+     * @param points The points to calculate the data for
+     * @return Elapsed time in seconds and distance in kilometers
+     */
     template <typename T> requires TrackPointRange<T>
     TimeDistance timedDistance(T&& points);
 
