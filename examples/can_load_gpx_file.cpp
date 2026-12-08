@@ -8,6 +8,7 @@ int main() {
         std::cout << document.value() << std::endl;
     } else {
         std::cout << "Failed to load the document" << std::endl;
+        return 1;
     }
     return 0;
 }

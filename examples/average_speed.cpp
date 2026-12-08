@@ -8,6 +8,7 @@ int main() {
 
     if (!document) {
         std::cout << "Unable to load the document" << std::endl;
+        return 1;
     }
 
     std::cout << "MANUAL CALCULATION --------------------------------------------------------------------" << std::endl;
