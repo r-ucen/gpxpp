@@ -44,6 +44,14 @@ namespace gpxpp {
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
 
     /**
+     * Converts a speed in m/s to km/h
+     *
+     * @param metersPerSecond A speed value in m/s
+     * @return
+     */
+    double toKph(double metersPerSecond);
+
+    /**
      *
      * @param t1 The first timepoint
      * @param t2 The second timepoint
