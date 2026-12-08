@@ -47,7 +47,7 @@ namespace gpxpp {
      * Converts a speed in m/s to km/h
      *
      * @param metersPerSecond A speed value in m/s
-     * @return
+     * @return Speed in km/h
      */
     double toKph(double metersPerSecond);
 
