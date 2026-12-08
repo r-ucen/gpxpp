@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <ranges>
 #include <concepts>
+#include <functional>
+#include <chrono>
+#include <utility>
 
 #include "gpxpp/types/track_point.h"
 #include "gpxpp/types/track_segment.h"
@@ -30,7 +33,40 @@ namespace gpxpp {
         double loss { 0.0 };
     };
 
+    /**
+     * A struct holding time and distance data
+     */
+    struct TimeDistance {
+        std::chrono::seconds time {};
+        double distance {};
+    };
+
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
+
+    /**
+     * Converts a speed in m/s to km/h
+     *
+     * @param metersPerSecond A speed value in m/s
+     * @return Speed in km/h
+     */
+    double toKph(double metersPerSecond);
+
+    /**
+     *
+     * @param t1 The first timepoint
+     * @param t2 The second timepoint
+     * @return The elapsed time between the two given timepoints
+     */
+    std::chrono::seconds elapsedTime(std::chrono::sys_seconds t1, std::chrono::sys_seconds t2);
+
+    /**
+     * Calculates the distance in kilometers between two points using the haversine formula
+     *
+     * @param p1 The first point
+     * @param p2 The second point
+     * @return The distance between the given points in kilometers
+     */
+    double haversineDistance(const TrackPoint& p1, const TrackPoint& p2);
 
     /**
      * Calculates the distance in kilometers between two points using the haversine formula
@@ -49,6 +85,30 @@ namespace gpxpp {
      * @return The given angle in radians
      */
     double toRadians(double value);
+
+    /**
+     * Calculates the total elapsed time of all tracks in the document
+     *
+     * @param document The document containing tracks
+     * @return The total elapsed time in seconds
+     */
+    inline std::chrono::seconds totalElapsedTime(const Document& document);
+
+    /**
+     * Calculates the total elapsed time of all segments in the track
+     *
+     * @param track The track to get total elapsed of
+     * @return The total elapsed time in seconds
+     */
+    inline std::chrono::seconds totalElapsedTime(const Track& track);
+
+    /**
+     * Calculates the total elapsed time of points in the segment
+     *
+     * @param segment The segment to get total elapsed of
+     * @return The total elapsed time in seconds
+     */
+    inline std::chrono::seconds totalElapsedTime(const TrackSegment& segment);
 
     /**
      * Calculates the total distance of all tracks in the document
@@ -124,17 +184,84 @@ namespace gpxpp {
      */
     inline double elevationLoss(const TrackSegment& segment, ElevationOptions options = {});
 
+    /**
+     * Calculates the average speed of all tracks/segments in the document
+     *
+     * @param document The given document to calculate speed on
+     * @return Speed in m/s
+     */
+    inline double averageSpeed(const Document& document);
+    /**
+     * Calculates the average speed of all segments in the track
+     *
+     * @param track The given track to calculate speed on
+     * @return Speed in m/s
+     */
+    inline double averageSpeed(const Track& track);
+    /**
+     * Calculates the average speed of all points with valid time in the segment
+     *
+     * @param segment The given segment to calculate speed on
+     * @return Speed in m/s
+     */
+    inline double averageSpeed(const TrackSegment& segment);
+
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param document The given document to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
+    inline TimeDistance timedDistance(const Document& document);
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param track The given track to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
+    inline TimeDistance timedDistance(const Track& track);
+    /**
+     * Calculates the sum of elapsed times and distances
+     *
+     * @param segment The given segment to calculate the data for
+     * @return The sum of elapsed times in seconds and distances in kilometers
+     */
+    inline TimeDistance timedDistance(const TrackSegment& segment);
+
+    /**
+     * Calculates the speed from the given distance & time
+     *
+     * @param distanceTime An object holding a distance in kilometers and time in seconds
+     * @return Speed in m/s
+     */
+    double toSpeed(const TimeDistance& distanceTime);
+
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
-    /// Requires T to be an input range and the values in that range to be of type TrackPoint
+    /// Requires T to be a forward_range and the values in that range to be of type TrackPoint
     template <typename T>
     concept TrackPointRange = std::ranges::forward_range<T> && std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
-    /// Requires T to be an input range of any values other than TrackPoint
+    /// Requires T to be a forward_range of any values other than TrackPoint
     template <typename T>
     concept OtherThanTrackPointRange =
         std::ranges::forward_range<T>
     && !std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
+
+    /// Requires an element of a range to be so when passed into the totalElapsedTime function,
+    /// the function successfully returns a std::chrono::seconds value
+    template <typename T>
+    concept ElapsedTimeCalculableElementOfRange = requires
+    (std::ranges::range_reference_t<T> element) {
+       { totalElapsedTime(element) } -> std::convertible_to<std::chrono::seconds>;
+    };
+
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the totalElapsedTime function,
+    /// the function successfully returns a std::chrono::seconds value
+    template <typename T>
+    concept ElapsedTimeCalculableRange = OtherThanTrackPointRange<T>
+    && ElapsedTimeCalculableElementOfRange<T>;
 
     /// Requires an element of a range to be so when passed into the totalDistance function,
     /// the function successfully returns a double value
@@ -144,8 +271,8 @@ namespace gpxpp {
         { totalDistance(element) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the totalDistance function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the totalDistance function,
     /// the function successfully returns a double value
     template <typename T>
     concept DistanceCalculableRange = OtherThanTrackPointRange<T>
@@ -159,8 +286,8 @@ namespace gpxpp {
         { elevationGain(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the elevationGain function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the elevationGain function,
     /// the function successfully returns a double value
     template <typename T>
     concept ElevationGainCalculableRange = OtherThanTrackPointRange<T>
@@ -174,14 +301,56 @@ namespace gpxpp {
         { elevationLoss(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the elevationLoss function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the elevationLoss function,
     /// the function successfully returns a double value
     template <typename T>
     concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
     && ElevationLossCalculableElementOfRange<T>;
 
+    /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
+    template <typename T>
+    concept DoubleFromTrackPointPairCallable = requires
+    (T& fn, const TrackPoint& p1, const TrackPoint& p2) {
+        { std::invoke(fn, p1, p2) } -> std::convertible_to<double>;
+    };
     // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+
+    /**
+     *  Applies a callable to every pair of adjacent points and sums the results
+     *
+     * @tparam T A range of TrackPoints
+     * @tparam U A callable which takes two TrackPoints as parameters and returns a value convertible to double
+     * @param points The range of points to iterate over
+     * @param fn The callable invoked with each pair of adjacent points
+     * @return The sum of fn over all adjacent pairs of points
+     */
+    template <typename T, typename U> requires TrackPointRange<T> && DoubleFromTrackPointPairCallable<U>
+    double sumAdjacent(T&& points, U&& fn);
+
+    /**
+     * Calculates the elapsed time of the given points
+     *
+     * @tparam T A range of TrackPoints
+     * @param points The points for which to get the total elapsed time
+     * @return The total elapsed time in seconds from the first point with valid timestamp to the last point with valid timestamp
+     */
+    template <typename T> requires TrackPointRange<T>
+    std::chrono::seconds totalElapsedTime(T&& points);
+
+
+    /**
+     * Calculates the total elapsed time of a range of elements
+     *
+     * Each element is measured on its own and the results are summed,
+     * so the gaps between consecutive elements (for example, between two segments) are not being take in account
+     *
+     * @tparam T  A range of elements that have a totalElapsedTime() of their own, such as TrackSegment, Track; the elements must satisfy the ElapsedTimeCalculableRange concept
+     * @param elements The given elements, for which to sum the elapsed times
+     * @return The sum of elapsed times of all elements in seconds
+     */
+    template <typename T> requires ElapsedTimeCalculableRange<T>
+    std::chrono::seconds totalElapsedTime(T&& elements);
 
     /**
      * Calculates the total distance of all given points
@@ -267,7 +436,7 @@ namespace gpxpp {
     /**
      * Calculates the total elevation loss of the given elements
      *
-     * @tparam T A range of elements that have an elevationLoss() of their own such as TrackSegment, Track; the elements must satisfy the ElevationGainCalculableRange concept
+     * @tparam T A range of elements that have an elevationLoss() of their own such as TrackSegment, Track; the elements must satisfy the ElevationLossCalculableRange concept
      * @param elements The elements to sum up their elevation loss
      * @param options Configuration parameters controlling smoothing and elevation threshold
      * @return The total elevation loss of the given elements in meters
@@ -275,10 +444,30 @@ namespace gpxpp {
     template <typename T> requires ElevationLossCalculableRange<T>
     double elevationLoss(T&& elements, ElevationOptions options = {});
 
+    /**
+     * Calculates the average speed of all points having a valid time
+     *
+     * @tparam T A range of points that satisfies the TrackPointRange concept
+     * @param points The points to calculate the speed on
+     * @return Speed in m/s
+     */
+    template <typename T> requires TrackPointRange<T>
+    double averageSpeed(T&& points);
+
+    /**
+     * Calculates elapsed times and distances
+     *
+     * @tparam T A range of points that satisfies the TrackPointRange concept
+     * @param points The points to calculate the data for
+     * @return Elapsed time in seconds and distance in kilometers
+     */
+    template <typename T> requires TrackPointRange<T>
+    TimeDistance timedDistance(T&& points);
+
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
 
-    template <typename T> requires TrackPointRange<T>
-    double totalDistance(T&& points) {
+    template <typename T, typename U> requires TrackPointRange<T> && DoubleFromTrackPointPairCallable<U>
+    double sumAdjacent(T&& points, U&& fn) {
         double result { 0.0 };
 
         auto it { std::ranges::begin(points) };
@@ -290,11 +479,52 @@ namespace gpxpp {
         ++it;
         for (; it != end; ++it) {
             const TrackPoint& current = *it;
-            result += haversineDistance(previous.lat, previous.lon, current.lat, current.lon);
+            result += std::invoke(fn, previous, current);
             previous = current;
         }
 
         return result;
+    }
+
+    template <typename T> requires TrackPointRange<T>
+    std::chrono::seconds totalElapsedTime(T&& points) {
+        auto validPoints { points | std::views::filter([](const TrackPoint& p){ return p.time.has_value(); }) };
+
+        auto it { std::ranges::begin(validPoints) };
+        auto end { std::ranges::end(validPoints) };
+
+        if (it == end) { return std::chrono::seconds(0); }
+
+        const auto firstTime { it->time.value() };
+        auto lastTime { firstTime };
+
+        for (; it != end; ++it) {
+            lastTime = it->time.value();
+        }
+
+        return elapsedTime(firstTime, lastTime);
+    }
+
+    inline std::chrono::seconds totalElapsedTime(const Document& document) { return totalElapsedTime(document.tracks); }
+    inline std::chrono::seconds totalElapsedTime(const Track& track) { return totalElapsedTime(track.segments); }
+    inline std::chrono::seconds totalElapsedTime(const TrackSegment& segment) { return totalElapsedTime(segment.points); }
+
+    template <typename T> requires ElapsedTimeCalculableRange<T>
+    std::chrono::seconds totalElapsedTime(T&& elements) {
+        std::chrono::seconds result {};
+        for (const auto& element : elements) {
+            result += totalElapsedTime(element);
+        }
+
+        return result;
+    }
+
+    template <typename T> requires TrackPointRange<T>
+    double totalDistance(T&& points) {
+        // haversineDistance is overloaded so using a lambda to resolve correct call
+        return sumAdjacent(points, [](const TrackPoint& p1, const TrackPoint& p2) {
+            return haversineDistance(p1, p2);
+        });
     }
 
     inline double totalDistance(const Document& document) { return totalDistance(document.tracks); }
@@ -373,7 +603,7 @@ namespace gpxpp {
         auto validPoints = std::forward<T>(points)
             | std::views::filter([](const TrackPoint& point) { return point.elevation.has_value(); });
 
-        auto calculateElevationGain = [threshold = options.threshold](auto&& range) -> Elevation {
+        auto calculateElevation = [threshold = options.threshold](auto&& range) -> Elevation {
             auto it { std::ranges::begin(range) };
             auto end { std::ranges::end(range) };
 
@@ -399,7 +629,7 @@ namespace gpxpp {
             return totalElevation;
         };
 
-        if (options.movingAverageWindowSize <= 1) { return calculateElevationGain(validPoints); }
+        if (options.movingAverageWindowSize <= 1) { return calculateElevation(validPoints); }
 
         auto it { std::ranges::begin(validPoints) };
         const auto end { std::ranges::end(validPoints) };
@@ -408,9 +638,9 @@ namespace gpxpp {
             ++count;
             ++it;
         }
-        if (count < options.movingAverageWindowSize) { return calculateElevationGain(validPoints); }
+        if (count < options.movingAverageWindowSize) { return calculateElevation(validPoints); }
 
-        return calculateElevationGain(movingAverageElevation(validPoints, options.movingAverageWindowSize));
+        return calculateElevation(movingAverageElevation(validPoints, options.movingAverageWindowSize));
     }
 
     template<typename T> requires TrackPointRange<T>
@@ -461,5 +691,51 @@ namespace gpxpp {
         }
 
         return result;
+    }
+
+    template<typename T> requires TrackPointRange<T>
+    double averageSpeed(T &&points) {
+        return toSpeed(timedDistance(std::forward<T>(points)));
+    }
+
+    inline double averageSpeed(const Document& document) {
+        return toSpeed(timedDistance(document));
+    }
+    inline double averageSpeed(const Track& track) {
+        return toSpeed(timedDistance(track));
+    }
+    inline double averageSpeed(const TrackSegment& segment) {
+        return toSpeed(timedDistance(segment));
+    }
+
+    template<typename T> requires TrackPointRange<T>
+    TimeDistance timedDistance(T &&points) {
+        auto valid { std::forward<T>(points) | std::views::filter([](const TrackPoint& point) {
+            return point.time.has_value();
+        }) };
+
+        return { .time = totalElapsedTime(valid), .distance = totalDistance(valid) };
+    }
+
+    inline TimeDistance timedDistance(const Document& document) {
+        TimeDistance result {};
+        for (const auto& track : document.tracks) {
+            const auto [time, distance] { timedDistance(track) };
+            result.time += time;
+            result.distance += distance;
+        }
+        return result;
+    }
+    inline TimeDistance timedDistance(const Track& track) {
+        TimeDistance result {};
+        for (const auto& segment : track.segments) {
+            const auto [time, distance] { timedDistance(segment) };
+            result.time += time;
+            result.distance += distance;
+        }
+        return result;
+    }
+    inline TimeDistance timedDistance(const TrackSegment& segment) {
+        return timedDistance(segment.points);
     }
 }

@@ -7,6 +7,7 @@ int main() {
     auto document { gpxpp::loadDocument(DATA_DIR "test.gpx") };
     if (!document.has_value()) {
         std::cout << "Failed to load the document" << std::endl;
+        return 1;
     }
 
     auto allPoints { document.value().allPoints() };

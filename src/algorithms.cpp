@@ -3,6 +3,14 @@
 #include <numbers>
 
 namespace gpxpp {
+    std::chrono::seconds elapsedTime(const std::chrono::sys_seconds t1, const std::chrono::sys_seconds t2) {
+        return t2 - t1;
+    }
+
+    double haversineDistance(const TrackPoint &p1, const TrackPoint &p2) {
+        return haversineDistance(p1.lat, p1.lon, p2.lat, p2.lon);
+    }
+
     double haversineDistance(Latitude lat1, Longitude lon1, Latitude lat2, Longitude lon2) {
         constexpr double r { 6'371 }; // Average radius of the Earth in kilometers
 
@@ -22,5 +30,16 @@ namespace gpxpp {
 
     double toRadians(const double value) {
         return value * (std::numbers::pi / 180);
+    }
+
+    double toSpeed(const TimeDistance& distanceTime) {
+        if (distanceTime.time.count() > 0) {
+            return distanceTime.distance * 1000 / static_cast<double>(distanceTime.time.count());
+        }
+        return 0;
+    }
+
+    double toKph(const double metersPerSecond) {
+        return metersPerSecond * 3.6;
     }
 }
