@@ -230,11 +230,11 @@ namespace gpxpp {
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
-    /// Requires T to be an input range and the values in that range to be of type TrackPoint
+    /// Requires T to be a forward_range and the values in that range to be of type TrackPoint
     template <typename T>
     concept TrackPointRange = std::ranges::forward_range<T> && std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
-    /// Requires T to be an input range of any values other than TrackPoint
+    /// Requires T to be a forward_range of any values other than TrackPoint
     template <typename T>
     concept OtherThanTrackPointRange =
         std::ranges::forward_range<T>
@@ -248,8 +248,8 @@ namespace gpxpp {
        { totalElapsedTime(element) } -> std::convertible_to<std::chrono::seconds>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the totalElapsedTime function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the totalElapsedTime function,
     /// the function successfully returns a std::chrono::seconds value
     template <typename T>
     concept ElapsedTimeCalculableRange = OtherThanTrackPointRange<T>
@@ -263,8 +263,8 @@ namespace gpxpp {
         { totalDistance(element) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the totalDistance function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the totalDistance function,
     /// the function successfully returns a double value
     template <typename T>
     concept DistanceCalculableRange = OtherThanTrackPointRange<T>
@@ -278,8 +278,8 @@ namespace gpxpp {
         { elevationGain(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the elevationGain function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the elevationGain function,
     /// the function successfully returns a double value
     template <typename T>
     concept ElevationGainCalculableRange = OtherThanTrackPointRange<T>
@@ -293,8 +293,8 @@ namespace gpxpp {
         { elevationLoss(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be an input range of any values other than TrackPoint
-    /// and requires this input range elements to be so when passed into the elevationLoss function,
+    /// Requires T to be a forward_range of any values other than TrackPoint
+    /// and requires this forward_range elements to be so when passed into the elevationLoss function,
     /// the function successfully returns a double value
     template <typename T>
     concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
