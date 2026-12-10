@@ -42,6 +42,14 @@ namespace gpxpp {
      */
     double toRadians(double value);
 
+    /**
+     * Converts a speed in m/s to km/h
+     *
+     * @param metersPerSecond A speed value in m/s
+     * @return Speed in km/h
+     */
+    double toKph(double metersPerSecond);
+
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
     /// Requires T to be a forward_range and the values in that range to be of type TrackPoint

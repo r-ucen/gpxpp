@@ -32,10 +32,7 @@ namespace gpxpp {
         return value * (std::numbers::pi / 180);
     }
 
-    double toSpeed(const TimeDistance& distanceTime) {
-        if (distanceTime.time.count() > 0) {
-            return distanceTime.distance * 1000 / static_cast<double>(distanceTime.time.count());
-        }
-        return 0;
+    double toKph(const double metersPerSecond) {
+        return metersPerSecond * 3.6;
     }
 }

@@ -70,15 +70,7 @@ namespace gpxpp {
      * @param distanceTime An object holding a distance in kilometers and time in seconds
      * @return Speed in m/s
      */
-    double toSpeed(const TimeDistance& distanceTime);
-
-    /**
-     * Converts a speed in m/s to km/h
-     *
-     * @param metersPerSecond A speed value in m/s
-     * @return Speed in km/h
-     */
-    inline double toKph(const double metersPerSecond) { return metersPerSecond * 3.6; }
+    inline double toSpeed(const TimeDistance& distanceTime);
 
     // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
@@ -103,6 +95,13 @@ namespace gpxpp {
     TimeDistance timedDistance(T&& points);
 
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
+
+    inline double toSpeed(const TimeDistance& distanceTime) {
+        if (distanceTime.time.count() > 0) {
+            return distanceTime.distance * 1000 / static_cast<double>(distanceTime.time.count());
+        }
+        return 0;
+    }
 
     template<typename T> requires TrackPointRange<T>
     double averageSpeed(T &&points) {
