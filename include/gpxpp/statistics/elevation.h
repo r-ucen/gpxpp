@@ -8,6 +8,29 @@
 #include "gpxpp/types/track_segment.h"
 
 namespace gpxpp {
+    // TYPES -----------------------------------------------------------------------------------------------------------
+
+    /**
+     * Configuration parameters for elevation gain and loss calculations
+     */
+    struct ElevationOptions {
+        /// Minimum elevation change in meters required to register a climb or descent
+        double threshold { 1.0 };
+
+        /// The size of the window used by the moving average algorithm
+        /// Set to 1 or less to disable smoothing
+        int movingAverageWindowSize { 5 };
+    };
+
+    /**
+     * A struct holding elevation gain and loss data
+     */
+    struct Elevation {
+        double gain { 0.0 };
+        double loss { 0.0 };
+    };
+
+    // FUNCTIONS -------------------------------------------------------------------------------------------------------
 
     /**
      *  Calculates the total elevation gain of all tracks in the document

@@ -5,28 +5,6 @@
 #include "gpxpp/types/track_point.h"
 
 namespace gpxpp {
-    // TYPES -----------------------------------------------------------------------------------------------------------
-
-    /**
-     * Configuration parameters for elevation gain and loss calculations
-     */
-    struct ElevationOptions {
-        /// Minimum elevation change in meters required to register a climb or descent
-        double threshold { 1.0 };
-
-        /// The size of the window used by the moving average algorithm
-        /// Set to 1 or less to disable smoothing
-        int movingAverageWindowSize { 5 };
-    };
-
-    /**
-     * A struct holding elevation gain and loss data
-     */
-    struct Elevation {
-        double gain { 0.0 };
-        double loss { 0.0 };
-    };
-
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
 
     /**
@@ -75,7 +53,6 @@ namespace gpxpp {
     concept OtherThanTrackPointRange =
         std::ranges::forward_range<T>
     && !std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
-
 
     /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
     template <typename T>
