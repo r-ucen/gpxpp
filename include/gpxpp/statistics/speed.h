@@ -8,6 +8,18 @@
 #include "gpxpp/statistics/total_distance.h"
 
 namespace gpxpp {
+    // TYPES -----------------------------------------------------------------------------------------------------------
+
+    /**
+     * A struct holding time and distance data
+     */
+    struct TimeDistance {
+        std::chrono::seconds time {};
+        double distance {};
+    };
+
+    // FUNCTIONS -------------------------------------------------------------------------------------------------------
+
     /**
     * Calculates the average speed of all tracks/segments in the document
     *
@@ -59,6 +71,14 @@ namespace gpxpp {
      * @return Speed in m/s
      */
     double toSpeed(const TimeDistance& distanceTime);
+
+    /**
+     * Converts a speed in m/s to km/h
+     *
+     * @param metersPerSecond A speed value in m/s
+     * @return Speed in km/h
+     */
+    inline double toKph(const double metersPerSecond) { return metersPerSecond * 3.6; }
 
     // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
 

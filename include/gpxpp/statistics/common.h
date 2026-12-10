@@ -27,23 +27,7 @@ namespace gpxpp {
         double loss { 0.0 };
     };
 
-    /**
-     * A struct holding time and distance data
-     */
-    struct TimeDistance {
-        std::chrono::seconds time {};
-        double distance {};
-    };
-
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
-
-    /**
-     * Converts a speed in m/s to km/h
-     *
-     * @param metersPerSecond A speed value in m/s
-     * @return Speed in km/h
-     */
-    double toKph(double metersPerSecond);
 
     /**
      *

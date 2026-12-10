@@ -38,8 +38,4 @@ namespace gpxpp {
         }
         return 0;
     }
-
-    double toKph(const double metersPerSecond) {
-        return metersPerSecond * 3.6;
-    }
 }
