@@ -92,65 +92,6 @@ namespace gpxpp {
         std::ranges::forward_range<T>
     && !std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
-    /// Requires an element of a range to be so when passed into the totalElapsedTime function,
-    /// the function successfully returns a std::chrono::seconds value
-    template <typename T>
-    concept ElapsedTimeCalculableElementOfRange = requires
-    (std::ranges::range_reference_t<T> element) {
-       { totalElapsedTime(element) } -> std::convertible_to<std::chrono::seconds>;
-    };
-
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the totalElapsedTime function,
-    /// the function successfully returns a std::chrono::seconds value
-    template <typename T>
-    concept ElapsedTimeCalculableRange = OtherThanTrackPointRange<T>
-    && ElapsedTimeCalculableElementOfRange<T>;
-
-    /// Requires an element of a range to be so when passed into the totalDistance function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept DistanceCalculableElementOfRange = requires
-    (std::ranges::range_reference_t<T> element) {
-        { totalDistance(element) } -> std::convertible_to<double>;
-    };
-
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the totalDistance function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept DistanceCalculableRange = OtherThanTrackPointRange<T>
-    && DistanceCalculableElementOfRange<T>;
-
-    /// Requires an element of a range to be so when passed into the elevationGain function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept ElevationGainCalculableElementOfRange = requires
-    (std::ranges::range_reference_t<T> element, ElevationOptions options) {
-        { elevationGain(element, options) } -> std::convertible_to<double>;
-    };
-
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the elevationGain function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept ElevationGainCalculableRange = OtherThanTrackPointRange<T>
-    && ElevationGainCalculableElementOfRange<T>;
-
-    /// Requires an element of a range to be so when passed into the elevationLoss function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept ElevationLossCalculableElementOfRange = requires
-    (std::ranges::range_reference_t<T> element, ElevationOptions options) {
-        { elevationLoss(element, options) } -> std::convertible_to<double>;
-    };
-
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the elevationLoss function,
-    /// the function successfully returns a double value
-    template <typename T>
-    concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
-    && ElevationLossCalculableElementOfRange<T>;
 
     /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
     template <typename T>
