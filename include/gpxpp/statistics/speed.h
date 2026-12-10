@@ -16,6 +16,12 @@ namespace gpxpp {
     struct TimeDistance {
         std::chrono::seconds time {};
         double distance {};
+
+        TimeDistance& operator+=(const TimeDistance& rhs) {
+            time += rhs.time;
+            distance += rhs.distance;
+            return *this;
+        }
     };
 
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
@@ -130,18 +136,14 @@ namespace gpxpp {
     inline TimeDistance timedDistance(const Document& document) {
         TimeDistance result {};
         for (const auto& track : document.tracks) {
-            const auto [time, distance] { timedDistance(track) };
-            result.time += time;
-            result.distance += distance;
+            result += timedDistance(track);
         }
         return result;
     }
     inline TimeDistance timedDistance(const Track& track) {
         TimeDistance result {};
         for (const auto& segment : track.segments) {
-            const auto [time, distance] { timedDistance(segment) };
-            result.time += time;
-            result.distance += distance;
+            result += timedDistance(segment);
         }
         return result;
     }
