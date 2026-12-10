@@ -33,17 +33,15 @@ namespace gpxpp {
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
-    /// Requires an element of a range to be so when passed into the totalDistance function,
-    /// the function successfully returns a double value
+    /// Requires that totalDistance() can be called with an element of range T
+    /// and returns a value convertible to double
     template <typename T>
     concept DistanceCalculableElementOfRange = requires
     (std::ranges::range_reference_t<T> element) {
         { totalDistance(element) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the totalDistance function,
-    /// the function successfully returns a double value
+    /// Requires T to be a forward_range whose elements are not TrackPoints and can be passed to totalDistance()
     template <typename T>
     concept DistanceCalculableRange = OtherThanTrackPointRange<T>
     && DistanceCalculableElementOfRange<T>;

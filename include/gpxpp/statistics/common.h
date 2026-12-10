@@ -62,7 +62,7 @@ namespace gpxpp {
         std::ranges::forward_range<T>
     && !std::same_as<std::ranges::range_value_t<T>, TrackPoint>;
 
-    /// Requires T to be a callable which takes two TrackPoints as parameters an returns a double
+    /// Requires T to be a callable which takes two TrackPoints as parameters and returns a value convertible to double
     template <typename T>
     concept DoubleFromTrackPointPairCallable = requires
     (T& fn, const TrackPoint& p1, const TrackPoint& p2) {

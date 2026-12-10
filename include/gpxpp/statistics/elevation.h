@@ -84,32 +84,28 @@ namespace gpxpp {
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
-    /// Requires an element of a range to be so when passed into the elevationGain function,
-    /// the function successfully returns a double value
+    /// Requires that elevationGain() can be called with an element of range T
+    /// and returns a value convertible to double
     template <typename T>
     concept ElevationGainCalculableElementOfRange = requires
     (std::ranges::range_reference_t<T> element, ElevationOptions options) {
         { elevationGain(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the elevationGain function,
-    /// the function successfully returns a double value
+    /// Requires T to be a forward_range whose elements are not TrackPoints and can be passed to elevationGain()
     template <typename T>
     concept ElevationGainCalculableRange = OtherThanTrackPointRange<T>
     && ElevationGainCalculableElementOfRange<T>;
 
-    /// Requires an element of a range to be so when passed into the elevationLoss function,
-    /// the function successfully returns a double value
+    /// Requires that elevationLoss() can be called with an element of range T
+    /// and returns a value convertible to double
     template <typename T>
     concept ElevationLossCalculableElementOfRange = requires
     (std::ranges::range_reference_t<T> element, ElevationOptions options) {
         { elevationLoss(element, options) } -> std::convertible_to<double>;
     };
 
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the elevationLoss function,
-    /// the function successfully returns a double value
+    /// Requires T to be a forward_range whose elements are not TrackPoints and can be passed to elevationLoss()
     template <typename T>
     concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
     && ElevationLossCalculableElementOfRange<T>;

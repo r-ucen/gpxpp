@@ -34,17 +34,15 @@ namespace gpxpp {
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
-    /// Requires an element of a range to be so when passed into the totalElapsedTime function,
-    /// the function successfully returns a std::chrono::seconds value
+    /// Requires that totalElapsedTime() can be called with an element of range T
+    /// and returns a value convertible to std::chrono::seconds
     template <typename T>
     concept ElapsedTimeCalculableElementOfRange = requires
     (std::ranges::range_reference_t<T> element) {
         { totalElapsedTime(element) } -> std::convertible_to<std::chrono::seconds>;
     };
 
-    /// Requires T to be a forward_range of any values other than TrackPoint
-    /// and requires this forward_range elements to be so when passed into the totalElapsedTime function,
-    /// the function successfully returns a std::chrono::seconds value
+    /// Requires T to be a forward_range whose elements are not TrackPoints and can be passed to totalElapsedTime()
     template <typename T>
     concept ElapsedTimeCalculableRange = OtherThanTrackPointRange<T>
     && ElapsedTimeCalculableElementOfRange<T>;
