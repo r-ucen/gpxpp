@@ -80,7 +80,7 @@ namespace gpxpp {
      */
     inline double toKph(const double metersPerSecond) { return metersPerSecond * 3.6; }
 
-    // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+    // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
      * Calculates the average speed of all points having a valid time

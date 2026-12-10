@@ -48,7 +48,7 @@ namespace gpxpp {
     concept DistanceCalculableRange = OtherThanTrackPointRange<T>
     && DistanceCalculableElementOfRange<T>;
 
-    // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+    // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
      * Calculates the total distance of all given points

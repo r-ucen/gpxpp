@@ -114,7 +114,7 @@ namespace gpxpp {
     concept ElevationLossCalculableRange = OtherThanTrackPointRange<T>
     && ElevationLossCalculableElementOfRange<T>;
 
-    // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+    // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
      * Smooths the elevation of TrackPoints in a given range using centered moving average.

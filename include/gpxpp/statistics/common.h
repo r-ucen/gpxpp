@@ -61,7 +61,7 @@ namespace gpxpp {
         { std::invoke(fn, p1, p2) } -> std::convertible_to<double>;
     };
 
-    // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+    // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
      *  Applies a callable to every pair of adjacent points and sums the results

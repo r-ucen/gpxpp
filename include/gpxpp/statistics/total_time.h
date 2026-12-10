@@ -49,7 +49,7 @@ namespace gpxpp {
     concept ElapsedTimeCalculableRange = OtherThanTrackPointRange<T>
     && ElapsedTimeCalculableElementOfRange<T>;
 
-    // TEMPLATE FUNCTIONS ----------------------------------------------------------------------------------------------
+    // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
      * Calculates the elapsed time of the given points
