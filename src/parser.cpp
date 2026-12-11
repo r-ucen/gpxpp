@@ -3,9 +3,9 @@
 
 #include <iostream>
 #include <sstream>
-#include <optional>
 #include <string_view>
 #include <chrono>
+#include <expected>
 #include <filesystem>
 
 #include "gpxpp/types/document.h"
@@ -22,14 +22,16 @@ namespace gpxpp {
         }
     }
 
-    std::optional<Document> loadDocument(const std::filesystem::path& path) {
+    std::expected<Document, DocumentParseError> loadDocument(const std::filesystem::path& path) {
         pugi::xml_document xmlDocument;
 
-        if (!xmlDocument.load_file(path.c_str())) { return {}; }
+        if (!xmlDocument.load_file(path.c_str())) {
+            return std::unexpected(DocumentParseError::LoadFileFailed);
+        }
 
         pugi::xml_node gpxNode { xmlDocument.child("gpx") };
         if (!gpxNode) {
-            return {};
+            return std::unexpected(DocumentParseError::GpxNodeMissing);
         }
 
         Document document;
