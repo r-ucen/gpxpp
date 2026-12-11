@@ -19,7 +19,7 @@ namespace gpxpp {
         }
 
         auto allPoints() {
-            return allSegments() | std::views::transform([](const TrackSegment& segment) -> const std::vector<TrackPoint>& { return segment.points; })
+            return allSegments() | std::views::transform([](TrackSegment& segment) -> std::vector<TrackPoint>& { return segment.points; })
             | std::views::join;
         }
 

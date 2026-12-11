@@ -10,6 +10,28 @@ int main() {
         return 1;
     }
 
+    // minimum and maximum elevation
+    auto elevationExtremes { gpxpp::elevationExtremes(document.value().allPoints()) };
+
+    if (elevationExtremes) {
+        std::cout << std::format("min: {} max: {}", elevationExtremes.value().min, elevationExtremes.value().max) << std::endl;
+    } else {
+        std::cout << "No points with elevation data" << std::endl;
+    }
+
+    // filtering the points so that no points with valid elevation exist in the dataset
+    // just to show output for when theres no points with valid elevation
+    auto elevationExtremesNoValidElevation { gpxpp::elevationExtremes(
+        document.value().allPoints() | std::views::filter([](const gpxpp::TrackPoint& p) {
+            return !p.elevation.has_value();
+        })) };
+
+    if (elevationExtremesNoValidElevation) {
+        std::cout << std::format("min: {} max: {}", elevationExtremes.value().min, elevationExtremes.value().max) << std::endl;
+    } else {
+        std::cout << "No points with elevation data" << std::endl;
+    }
+
     // GAIN
     std::cout << "GAIN" <<std::endl;
 
