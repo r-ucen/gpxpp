@@ -11,6 +11,16 @@
 #include "gpxpp/types/document.h"
 
 namespace gpxpp {
+    std::string toString(const DocumentParseError error) {
+        switch (error) {
+            case DocumentParseError::GpxNodeMissing:
+                return "The file has no <gpx> node";
+            case DocumentParseError::LoadFileFailed:
+                return "Failed to load the file";
+            default:
+                return "An error occurred while parsing the file";
+        }
+    }
 
     std::optional<Document> loadDocument(const std::filesystem::path& path) {
         pugi::xml_document xmlDocument;
