@@ -3,11 +3,9 @@
 #include "gpxpp/gpxpp.h"
 
 int main() {
-
     auto document { gpxpp::loadDocument(DATA_DIR "test.gpx") };
-
-    if (!document) {
-        std::cout << "Unable to load the document" << std::endl;
+    if (!document.has_value()) {
+        std::cout << toString(document.error()) << std::endl;
         return 1;
     }
 
