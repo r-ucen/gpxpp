@@ -30,6 +30,14 @@ namespace gpxpp {
         double loss { 0.0 };
     };
 
+    /**
+     * A struct holding the minimum and maximum elevation values
+     */
+    struct ElevationExtremes {
+        double min { 0.0 };
+        double max { 0.0 };
+    };
+
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
 
     /**
@@ -84,6 +92,13 @@ namespace gpxpp {
 
     // CONCEPTS --------------------------------------------------------------------------------------------------------
 
+    // Requires that the T has a method allPoints() which returns a forward_range of TrackPoints
+    template <typename T>
+    concept HasAllPointsMethod = requires
+    (const T& t) {
+       { t.allPoints() } -> TrackPointRange;
+    };
+
     /// Requires that elevationGain() can be called with an element of range T
     /// and returns a value convertible to double
     template <typename T>
@@ -111,6 +126,26 @@ namespace gpxpp {
     && ElevationLossCalculableElementOfRange<T>;
 
     // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
+
+    /**
+     * Returns the maximum and minimum elevation value for the given points
+     *
+     * @tparam T A range of TrackPoints
+     * @param points The given points
+     * @return A minimum and maximum elevation, if no points with valid elevation exist, returns an empty optional
+     */
+    template <typename T> requires TrackPointRange<T>
+    std::optional<ElevationExtremes> elevationExtremes(T&& points);
+
+    /**
+     * Returns the maximum and minimum elevation value for the given element
+     *
+     * @tparam T A type having a allPoints method which returns a forward_range of TrackPoints
+     * @param element The given element
+     * @return A minimum and maximum elevation, if no points with valid elevation exist in the element, returns an empty optional
+     */
+    template <typename T> requires HasAllPointsMethod<T>
+    std::optional<ElevationExtremes> elevationExtremes(const T& element);
 
     /**
      * Smooths the elevation of TrackPoints in a given range using centered moving average.
@@ -179,6 +214,26 @@ namespace gpxpp {
     double elevationLoss(T&& elements, ElevationOptions options = {});
 
     // DEFINITIONS -----------------------------------------------------------------------------------------------------
+
+    template<typename T> requires TrackPointRange<T>
+    std::optional<ElevationExtremes> elevationExtremes(T &&points) {
+        auto filtered { std::forward<T>(points) | std::views::filter([](const TrackPoint& p) {
+            return p.elevation.has_value();
+        }) };
+
+        auto [min, max] { std::ranges::minmax_element(filtered, {}, [](const TrackPoint& p) {
+            return p.elevation.value();
+        }) };
+
+        if (min == std::ranges::end(filtered)) { return {}; }
+        ElevationExtremes result { .min = min->elevation.value(), .max = max->elevation.value() };
+        return result;
+    }
+
+    template <typename T> requires HasAllPointsMethod<T>
+    std::optional<ElevationExtremes> elevationExtremes(const T& element) {
+        return elevationExtremes(element.allPoints());
+    }
 
     template <typename T> requires TrackPointRange<T>
     auto movingAverageElevation(T&& points, int windowSize) {

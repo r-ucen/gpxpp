@@ -6,6 +6,14 @@
 namespace gpxpp {
     struct TrackSegment {
         std::vector<TrackPoint> points {};
+
+        auto& allPoints() {
+            return points;
+        }
+
+        [[nodiscard]] const auto& allPoints() const {
+            return points;
+        }
     };
 
     inline std::ostream& operator<< (std::ostream& out, const TrackSegment& tp) {
