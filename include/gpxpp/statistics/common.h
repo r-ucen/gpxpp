@@ -15,6 +15,17 @@ namespace gpxpp {
      */
     std::chrono::seconds elapsedTime(std::chrono::sys_seconds t1, std::chrono::sys_seconds t2);
 
+    std::chrono::seconds elapsedTime(const TrackPoint& p1, const TrackPoint& p2);
+
+    /**
+     * Calculates speed between two given points
+     *
+     * @param p1 First point
+     * @param p2 Second point
+     * @return Speed between the two given points in m/s
+     */
+    double speed(const TrackPoint& p1, const TrackPoint& p2);
+
     /**
      * Calculates the distance in kilometers between two points using the haversine formula
      *
