@@ -7,6 +7,17 @@ namespace gpxpp {
         return t2 - t1;
     }
 
+    std::chrono::seconds elapsedTime(const TrackPoint& p1, const TrackPoint& p2) {
+        return p2.time.value() - p1.time.value();
+    }
+
+    double speed(const TrackPoint &p1, const TrackPoint &p2) {
+        const auto distanceInMeters { haversineDistance(p1, p2) * 1000 };
+        const auto time { elapsedTime(p1, p2).count() };
+
+        return distanceInMeters / static_cast<double>(time);
+    }
+
     double haversineDistance(const TrackPoint &p1, const TrackPoint &p2) {
         return haversineDistance(p1.lat, p1.lon, p2.lat, p2.lon);
     }
