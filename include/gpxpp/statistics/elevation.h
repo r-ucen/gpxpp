@@ -34,8 +34,14 @@ namespace gpxpp {
      * A struct holding the minimum and maximum elevation values
      */
     struct ElevationExtremes {
-        double min { 0.0 };
-        double max { 0.0 };
+        /**
+         * Defaulted to the maximum value that can be stored in a double
+         */
+        double min { std::numeric_limits<double>::max() };
+        /**
+         * Defaulted to the minimum value that can be stored in a double
+         */
+        double max { std::numeric_limits<double>::lowest() };
     };
 
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
