@@ -24,7 +24,43 @@ namespace gpxpp {
         }
     };
 
+    /**
+     * A struct holding the minimum and maximum speed values
+     */
+    struct SpeedExtremes {
+        /**
+         * Defaulted to the maximum value that can be stored in a double
+         */
+        double min { std::numeric_limits<double>::max() };
+        /**
+         * Defaulted to the minimum value that can be stored in a double
+         */
+        double max { std::numeric_limits<double>::lowest() };
+    };
+
     // FUNCTIONS -------------------------------------------------------------------------------------------------------
+
+    /**
+     * Calculates the minimum and maximum speed between two adjacent points in the document
+     *
+     * @param document The document in which to search for the speed extremes
+     * @return The minimum and maximum speed between two adjacent points in the document
+     */
+    inline std::optional<SpeedExtremes> speedExtremes(const Document& document);
+    /**
+     * Calculates the minimum and maximum speed between two adjacent points in the track
+     *
+     * @param track The track in which to search for the speed extremes
+     * @return The minimum and maximum speed between two adjacent points in the track
+     */
+    inline std::optional<SpeedExtremes> speedExtremes(const Track& track);
+    /**
+     * Calculates the minimum and maximum speed between two adjacent points in the segment
+     *
+     * @param segment The segment in which to search for the speed extremes
+     * @return The minimum and maximum speed between two adjacent points in the segment
+     */
+    inline std::optional<SpeedExtremes> speedExtremes(const TrackSegment& segment);
 
     /**
     * Calculates the average speed of all tracks/segments in the document
@@ -81,6 +117,16 @@ namespace gpxpp {
     // FUNCTION TEMPLATES ----------------------------------------------------------------------------------------------
 
     /**
+     * Calculates the minimum and maximum speed between two adjacent points
+     *
+     * @tparam T A range of points that satisfies the TrackPointRange concept
+     * @param points The points for which to calculate the extremes
+     * @return The minimum and maximum speed between two adjacent points in the segment
+     */
+    template <typename T> requires TrackPointRange<T>
+    std::optional<SpeedExtremes> speedExtremes(T&& points);
+
+    /**
      * Calculates the average speed of all points having a valid time
      *
      * @tparam T A range of points that satisfies the TrackPointRange concept
@@ -107,6 +153,54 @@ namespace gpxpp {
             return distanceTime.distance * 1000 / static_cast<double>(distanceTime.time.count());
         }
         return 0;
+    }
+
+    inline std::optional<SpeedExtremes> speedExtremes(const Document& document) {
+        SpeedExtremes result {};
+        for (const auto& track : document.tracks) {
+            const auto extremes { gpxpp::speedExtremes(track) };
+            if (!extremes) { continue; }
+            result.max = std::max(result.max, extremes.value().max);
+            result.min = std::min(result.min, extremes.value().min);
+        }
+        return result;
+    }
+    inline std::optional<SpeedExtremes> speedExtremes(const Track& track) {
+        SpeedExtremes result {};
+        for (const auto& segment : track.segments) {
+            const auto extremes { gpxpp::speedExtremes(segment) };
+            if (!extremes) { continue; }
+            result.max = std::max(result.max, extremes.value().max);
+            result.min = std::min(result.min, extremes.value().min);
+        }
+        return result;
+    }
+    inline std::optional<SpeedExtremes> speedExtremes(const TrackSegment& segment) { return speedExtremes(segment.points); }
+
+    template<typename T> requires TrackPointRange<T>
+    std::optional<SpeedExtremes> speedExtremes(T &&points) {
+        auto filtered { std::forward<T>(points)
+            | std::views::filter([](const TrackPoint& p) { return p.time.has_value(); }) };
+
+        SpeedExtremes result {};
+
+        auto it { std::ranges::begin(filtered) };
+        auto end { std::ranges::end(filtered) };
+
+        if (it == end) { return {}; }
+
+        TrackPoint previous = *it;
+        ++it;
+        if (it == end) { return {}; }
+
+        for (; it != end; ++it) {
+            const TrackPoint& current = *it;
+            const auto speed { gpxpp::speed(previous, current) };
+            result.max = std::max(result.max, speed);
+            result.min = std::min(result.min, speed);
+            previous = current;
+        }
+        return result;
     }
 
     template<typename T> requires TrackPointRange<T>
